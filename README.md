@@ -84,11 +84,32 @@ Swagger 地址：`http://127.0.0.1:8000/docs`
 - `test_rag.py` / `test_agent.py`：测试；
 - `web/`：React 前端。
 
+## 部署
+
+项目提供 `Dockerfile` 和 `render.yaml`，可用 Render Blueprint 部署为一个 Docker Web 服务。
+
+镜像构建分为两段：
+
+1. Node 阶段构建 React 前端；
+2. Python 阶段运行 FastAPI，并托管 `web/dist` 静态文件。
+
+线上需要配置环境变量：
+
+```text
+DEEPSEEK_API_KEY=你的 DeepSeek Key
+SILICONFLOW_API_KEY=你的硅基流动 Key
+PORT=8000
+```
+
+`render.yaml` 中的 Key 使用 `sync: false`，实际值在 Render 控制台填写，不写入代码或仓库。健康检查路径为 `/health`。
+
+Render 免费层没有持久磁盘，服务重启后 `chroma_data/` 中的文档会被清空；需要长期保存数据时，应挂载持久磁盘或改用外部向量库。
+
 ## 当前边界
 
 - 只支持粘贴纯文本，暂不支持 PDF / Word 上传解析；
 - 没有登录、多用户、权限系统；
-- 没有 Docker 和线上部署配置；
+- Render 免费层重启后向量数据会清空；
 - 没有生产级日志、监控、限流和评测平台；
 - 免费层 API 有额度或限速限制。
 

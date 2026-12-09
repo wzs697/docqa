@@ -33,12 +33,14 @@ export type ChatResult = {
   tool_results: string[]
 }
 
+const API_BASE = import.meta.env.VITE_API_BASE ?? '/api'
+
 async function request<T>(
   path: string,
   method: 'GET' | 'POST' | 'DELETE',
   body?: unknown,
 ): Promise<T> {
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(`${API_BASE}${path}`, {
     method,
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),

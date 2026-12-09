@@ -1,6 +1,10 @@
 """DocQA API 层：把 rag.py 的 RAGPipeline 暴露成 HTTP 接口。"""
 
+from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from agent import chat_with_tools
@@ -8,6 +12,7 @@ from rag import RAGPipeline
 
 app = FastAPI(title="DocQA API", version="0.1.0")
 pipeline = RAGPipeline()
+WEB_DIST = Path(__file__).resolve().parent / "web" / "dist"
 
 
 class IngestRequest(BaseModel):
@@ -99,3 +104,20 @@ def clear_documents() -> ClearResponse:
 @app.post("/chat", response_model=ChatResponse)
 def chat(payload: ChatRequest) -> ChatResponse:
     return chat_with_tools(payload.question, pipeline)
+
+
+@app.get("/health")
+def health() -> dict:
+    return {"status": "ok"}
+
+
+if (WEB_DIST / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=WEB_DIST / "assets"), name="assets")
+
+
+@app.get("/{full_path:path}", include_in_schema=False, response_model=None)
+def frontend(full_path: str) -> FileResponse | dict:
+    index = WEB_DIST / "index.html"
+    if index.exists():
+        return FileResponse(index)
+    return {"detail": "前端未构建"}

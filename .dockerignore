@@ -1,0 +1,12 @@
+.git
+.gitignore
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+chroma_data/
+*.db
+*.sqlite3
+web/node_modules/
+web/dist/
+.DS_Store
