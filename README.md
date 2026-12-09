@@ -94,4 +94,4 @@ Swagger 地址：`http://127.0.0.1:8000/docs`
 
 ## 总结
 
-> 我实现了一个基于 RAG 的技术文档问答系统。文档切块后通过硅基流动 bge-m3 转成语义向量存入 ChromaDB；提问时做 Top-K 检索，拼成带引用约束的 Prompt 后调用 DeepSeek 生成回答。Embedding 和 LLM 供应商解耦，替换 Embedding 只需要改一个函数。我用同一套 9 题评测对比本地哈希基线 8/9 和语义向量 9/9，并实现了 Function Calling，让模型调用 `list_documents` 工具查询文档列表。
+> DocQA 是一个基于 RAG 的技术文档问答系统。文档切块后通过硅基流动 bge-m3 转成语义向量并存入 ChromaDB；提问时执行 Top-K 检索，拼成带引用约束的 Prompt 后调用 DeepSeek 生成回答。Embedding 与 LLM 供应商解耦，替换 Embedding 仅需调整 `embed_texts()`。项目内置 9 条检索评测样例，本地哈希基线为 8/9，语义向量为 9/9；同时提供 Function Calling 示例，模型可调用 `list_documents` 查询知识库状态。
